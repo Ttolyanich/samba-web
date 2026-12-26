@@ -1,9 +1,28 @@
 import os
 import re
+import secrets
 import subprocess
 from agent_client import is_agent_available, agent_run_command, agent_path_exists
 
 USE_NSENTER = os.environ.get("USE_NSENTER", "false").lower() == "true"
+MIN_PASSWORD_LENGTH = int(os.environ.get("MIN_PASSWORD_LENGTH", "8"))
+
+RESERVED_SYSTEM_USERS = {
+    "root", "daemon", "bin", "sys", "sync", "games", "man", "lp", "mail",
+    "news", "uucp", "proxy", "www-data", "backup", "list", "irc", "gnats",
+    "nobody", "systemd-network", "systemd-resolve", "systemd-timesync",
+    "syslog", "messagebus", "_apt", "sshd", "postfix", "postgres", "mysql",
+    "redis", "docker", "ubuntu", "debian", "admin", "administrator",
+}
+
+RESERVED_SYSTEM_GROUPS = {
+    "root", "daemon", "bin", "sys", "adm", "tty", "disk", "lp", "mail",
+    "news", "uucp", "man", "proxy", "kmem", "dialout", "fax", "voice",
+    "cdrom", "floppy", "tape", "sudo", "audio", "dip", "www-data", "backup",
+    "operator", "list", "irc", "src", "gnats", "shadow", "utmp", "video",
+    "sasl", "plugdev", "staff", "games", "users", "nogroup", "systemd-journal",
+    "crontab", "netdev", "docker", "wheel", "kvm", "libvirt", "lxd", "ssh",
+}
 
 def run_system_command(cmd, **kwargs):
     """
@@ -201,12 +220,55 @@ def get_samba_users():
                     
     return users
 
+def sanitize_username(username):
+    if not isinstance(username, str):
+        return None
+    username = username.strip()
+    if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,31}$", username):
+        return None
+    if username.lower() in RESERVED_SYSTEM_USERS:
+        return None
+    return username
+
+def sanitize_groupname(groupname):
+    if not isinstance(groupname, str):
+        return None
+    groupname = groupname.strip()
+    if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$", groupname):
+        return None
+    if groupname.lower() in RESERVED_SYSTEM_GROUPS:
+        return None
+    return groupname
+
+def sanitize_fullname(full_name):
+    if not isinstance(full_name, str) or not full_name:
+        return ""
+    # Удаляем любые управляющие символы, переносы строк, кавычки и двоеточия
+    cleaned = full_name.strip().replace('\r', '').replace('\n', '').replace(':', '').replace(';', '').replace('"', '').replace("'", '')
+    if not re.match(r"^[a-zA-Zа-яА-ЯёЁ0-9\s._-]{2,64}$", cleaned):
+        return None
+    return cleaned
+
+def validate_password(password):
+    if not isinstance(password, str) or not password:
+        return False, "Пароль обязателен"
+    if "\n" in password or "\r" in password or "\x00" in password:
+        return False, "Пароль не должен содержать управляющие символы или переносы строк"
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return False, f"Пароль должен содержать не менее {MIN_PASSWORD_LENGTH} символов"
+    if len(password) > 128:
+        return False, "Пароль слишком длинный (максимум 128 символов)"
+    return True, None
+
 def get_user_groups(username):
     """
     Получает все группы, в которых состоит пользователь (через id -Gn)
     """
+    clean_user = sanitize_username(username)
+    if not clean_user:
+        return []
     try:
-        res = run_system_command(["id", "-Gn", username], capture_output=True, text=True, check=True)
+        res = run_system_command(["id", "-Gn", clean_user], capture_output=True, text=True, check=True)
         return [g.strip() for g in res.stdout.split()]
     except Exception:
         return []
@@ -215,62 +277,59 @@ def ensure_group_exists(groupname):
     """
     Создает группу ОС, если она не существует
     """
+    clean_group = sanitize_groupname(groupname)
+    if not clean_group:
+        return False
     try:
-        run_system_command(["sudo", "groupadd", "-f", groupname], check=True)
+        run_system_command(["sudo", "groupadd", "-f", clean_group], check=True)
         return True
     except Exception as e:
-        print(f"Error creating group {groupname}: {e}")
+        print(f"Error creating group {clean_group}: {e}")
         return False
 
 def add_user_to_group(username, groupname):
     """
     Добавляет пользователя в группу ОС
     """
-    ensure_group_exists(groupname)
+    clean_user = sanitize_username(username)
+    clean_group = sanitize_groupname(groupname)
+    if not clean_user or not clean_group:
+        return False
+    ensure_group_exists(clean_group)
     try:
-        run_system_command(["sudo", "gpasswd", "-a", username, groupname], check=True, capture_output=True)
+        run_system_command(["sudo", "gpasswd", "-a", clean_user, clean_group], check=True, capture_output=True)
         return True
     except Exception as e:
-        print(f"Error adding {username} to {groupname}: {e}")
+        print(f"Error adding {clean_user} to {clean_group}: {e}")
         return False
 
 def remove_user_from_group(username, groupname):
     """
     Удаляет пользователя из группы ОС
     """
+    clean_user = sanitize_username(username)
+    clean_group = sanitize_groupname(groupname)
+    if not clean_user or not clean_group:
+        return False
     try:
-        run_system_command(["sudo", "gpasswd", "-d", username, groupname], check=True, capture_output=True)
+        run_system_command(["sudo", "gpasswd", "-d", clean_user, clean_group], check=True, capture_output=True)
         return True
     except Exception as e:
-        print(f"Error removing {username} from {groupname}: {e}")
+        print(f"Error removing {clean_user} from {clean_group}: {e}")
         return False
 
 def system_user_exists(username):
     """
     Проверяет существование пользователя в ОС
     """
+    clean_user = sanitize_username(username)
+    if not clean_user:
+        return False
     try:
-        run_system_command(["id", username], check=True, capture_output=True)
+        run_system_command(["id", clean_user], check=True, capture_output=True)
         return True
     except Exception:
         return False
-
-def sanitize_username(username):
-    if not username:
-        return None
-    username = username.strip()
-    if not re.match(r"^[a-zA-Z0-9_.-]{3,32}$", username):
-        return None
-    return username
-
-def sanitize_fullname(full_name):
-    if not full_name:
-        return ""
-    # Удаляем любые управляющие символы, переносы строк, кавычки и двоеточия
-    cleaned = full_name.strip().replace('\r', '').replace('\n', '').replace(':', '').replace(';', '').replace('"', '').replace("'", '')
-    if not re.match(r"^[a-zA-Zа-яА-ЯёЁ0-9\s._-]{2,64}$", cleaned):
-        return None
-    return cleaned
 
 def create_samba_user(username, password, full_name=""):
     """
@@ -278,14 +337,15 @@ def create_samba_user(username, password, full_name=""):
     """
     clean_user = sanitize_username(username)
     if not clean_user:
-        return False, "Недопустимые символы в логине пользователя (разрешены a-z, 0-9, _, ., - от 3 до 32 символов)"
+        return False, "Недопустимый или зарезервированный логин (разрешены a-z, 0-9, _, ., - от 3 до 32 символов, начало с буквы или цифры)"
 
     clean_name = sanitize_fullname(full_name) if full_name else ""
     if full_name and clean_name is None:
         return False, "Недопустимые символы в ФИО (запрещены спецсимволы и переносы строк)"
 
-    if "\n" in password or "\r" in password:
-        return False, "Пароль не должен содержать символы переноса строки"
+    ok_pw, pw_err = validate_password(password)
+    if not ok_pw:
+        return False, pw_err
 
     username = clean_user
     full_name = clean_name or ""
@@ -306,7 +366,8 @@ def create_samba_user(username, password, full_name=""):
         proc = system_popen(["sudo", "smbpasswd", "-a", "-s", username], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         stdout, stderr = proc.communicate(input=f"{password}\n{password}\n")
         if proc.returncode != 0:
-            return False, f"Ошибка smbpasswd: {stderr.strip()}"
+            print(f"smbpasswd failed for {username}: {stderr.strip()}")
+            return False, "Ошибка установки пароля Samba"
             
         # Устанавливаем Full Name в Samba
         if full_name:
@@ -315,55 +376,72 @@ def create_samba_user(username, password, full_name=""):
         return True, "Пользователь успешно создан в Samba"
     except Exception as e:
         print(f"Error in smbpasswd/pdbedit: {e}")
-        return False, str(e)
+        return False, "Ошибка создания учетной записи Samba"
 
 def block_samba_user(username):
     """
     Блокирует доступ пользователя в Samba (-d)
     """
+    clean_user = sanitize_username(username)
+    if not clean_user:
+        return False
     try:
-        run_system_command(["sudo", "smbpasswd", "-d", username], check=True, capture_output=True)
+        run_system_command(["sudo", "smbpasswd", "-d", clean_user], check=True, capture_output=True)
         return True
     except Exception as e:
-        print(f"Error blocking user {username}: {e}")
+        print(f"Error blocking user {clean_user}: {e}")
         return False
 
 def unblock_samba_user(username):
     """
     Разблокирует доступ пользователя в Samba (-e)
     """
+    clean_user = sanitize_username(username)
+    if not clean_user:
+        return False
     try:
-        run_system_command(["sudo", "smbpasswd", "-e", username], check=True, capture_output=True)
+        run_system_command(["sudo", "smbpasswd", "-e", clean_user], check=True, capture_output=True)
         return True
     except Exception as e:
-        print(f"Error unblocking user {username}: {e}")
+        print(f"Error unblocking user {clean_user}: {e}")
         return False
 
 def reset_samba_password(username, password):
     """
     Сбрасывает пароль пользователя в Samba
     """
+    clean_user = sanitize_username(username)
+    if not clean_user:
+        return False, "Недопустимый или зарезервированный логин пользователя"
+    ok_pw, pw_err = validate_password(password)
+    if not ok_pw:
+        return False, pw_err
     try:
-        proc = system_popen(["sudo", "smbpasswd", "-a", "-s", username], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        proc = system_popen(["sudo", "smbpasswd", "-a", "-s", clean_user], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         stdout, stderr = proc.communicate(input=f"{password}\n{password}\n")
         if proc.returncode != 0:
-            return False, f"Ошибка smbpasswd: {stderr.strip()}"
+            print(f"smbpasswd reset failed for {clean_user}: {stderr.strip()}")
+            return False, "Ошибка сброса пароля Samba"
         return True, "Пароль успешно сброшен"
     except Exception as e:
-        print(f"Error resetting password for {username}: {e}")
-        return False, str(e)
+        print(f"Error resetting password for {clean_user}: {e}")
+        return False, "Ошибка сброса пароля Samba"
 
 def rename_samba_user(old_username, new_username, new_fullname):
     """
     Переименовывает пользователя в Linux ОС и Samba passdb с сохранением хэша пароля,
     либо просто изменяет ФИО (если логин остался прежним).
     """
+    clean_old_user = sanitize_username(old_username)
+    if not clean_old_user:
+        return False, "Недопустимый или зарезервированный текущий логин пользователя"
     clean_new_user = sanitize_username(new_username)
     if not clean_new_user:
-        return False, "Недопустимый новый логин пользователя"
+        return False, "Недопустимый или зарезервированный новый логин пользователя"
     clean_new_name = sanitize_fullname(new_fullname)
-    if clean_new_name is None:
+    if not clean_new_name:
         return False, "Недопустимые символы в новом ФИО пользователя"
+    old_username = clean_old_user
     new_username = clean_new_user
     new_fullname = clean_new_name
 
@@ -376,35 +454,40 @@ def rename_samba_user(old_username, new_username, new_fullname):
             return True, "ФИО сотрудника успешно изменено"
         except Exception as e:
             print(f"Error updating fullname for {old_username}: {e}")
-            return False, f"Ошибка обновления ФИО: {e}"
+            return False, "Ошибка обновления ФИО сотрудника"
 
-    # Если логин изменился, переносим аккаунт с сохранением хэша пароля
+    # Если логин изменился, сначала убеждаемся, что можем сохранить NT-хэш пароля (fail-closed)
     nt_hash = ""
     try:
         res = run_system_command(["sudo", "pdbedit", "-w", "-u", old_username], capture_output=True, text=True, check=True)
         parts = res.stdout.strip().split(":")
         if len(parts) >= 4:
-            nt_hash = parts[3]
+            nt_hash = parts[3].strip()
     except Exception as e:
         print(f"Error getting old NT hash for {old_username}: {e}")
+        return False, "Не удалось получить текущий хэш пароля Samba"
+
+    if not re.fullmatch(r"[a-fA-F0-9]{32}", nt_hash):
+        return False, "Текущий NT-хэш пароля недоступен; переименование отменено из соображений безопасности"
 
     try:
         # 1. Переименовываем системного пользователя в Linux и обновляем комментарий (ФИО)
         run_system_command(["sudo", "usermod", "-l", new_username, "-c", new_fullname, old_username], check=True, capture_output=True)
     except Exception as e:
         print(f"Error renaming Linux user from {old_username} to {new_username}: {e}")
-        return False, f"Ошибка переименования в ОС: {e}"
+        return False, "Ошибка переименования пользователя в ОС"
 
     try:
-        # 2. Создаем нового пользователя в Samba
+        # 2. Создаем нового пользователя в Samba со случайным временным паролем
+        temp_password = secrets.token_urlsafe(24)
         proc = system_popen(["sudo", "smbpasswd", "-a", "-s", new_username], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        stdout, stderr = proc.communicate(input="dummypassword\ndummypassword\n")
+        stdout, stderr = proc.communicate(input=f"{temp_password}\n{temp_password}\n")
         if proc.returncode != 0:
-            return False, f"Ошибка smbpasswd: {stderr.strip()}"
+            print(f"smbpasswd failed during rename to {new_username}: {stderr.strip()}")
+            return False, "Ошибка создания учетной записи Samba при переименовании"
 
         # 3. Восстанавливаем старый хэш пароля
-        if nt_hash and nt_hash != "X" * 32:
-            run_system_command(["sudo", "pdbedit", "-r", "-u", new_username, f"--set-nt-hash={nt_hash}"], check=True, capture_output=True)
+        run_system_command(["sudo", "pdbedit", "-r", "-u", new_username, f"--set-nt-hash={nt_hash}"], check=True, capture_output=True)
 
         # 4. Устанавливаем ФИО в Samba для новой учетной записи
         if new_fullname:
@@ -416,7 +499,7 @@ def rename_samba_user(old_username, new_username, new_fullname):
         return True, "Пользователь успешно переименован"
     except Exception as e:
         print(f"Error migrating Samba settings for {new_username}: {e}")
-        return False, f"Ошибка миграции Samba-аккаунта: {e}"
+        return False, "Ошибка миграции Samba-аккаунта"
 
 def get_directory_acl_groups(dir_path):
     """
@@ -599,9 +682,6 @@ def discover_acl_resources(smb_conf_path, max_depth=3):
     Сканирует корневые директории общих ресурсов Samba и находит вложенные папки,
     которые имеют отличающиеся группы доступа (границы безопасности).
     """
-    shares = parse_smb_conf(smb_conf_path)
-    resources = []
-    
     import sys
     if sys.platform == 'win32':
         mock_resources = [
@@ -655,6 +735,9 @@ def discover_acl_resources(smb_conf_path, max_depth=3):
             has_child = any(other["parent"] == res["name"] for other in mock_resources)
             mock_resources[i]["has_children"] = has_child
         return mock_resources
+
+    shares = parse_smb_conf(smb_conf_path)
+    resources = []
 
     import grp
     # Кэшируем существование RO групп в ОС, чтобы не делать getent в цикле
@@ -787,6 +870,10 @@ def reset_user_samba_sessions(username):
     Находит все активные процессы smbd для данного пользователя через smbstatus
     и завершает их (kill), заставляя Windows-клиент пересоздать сессию с новыми правами.
     """
+    clean_user = sanitize_username(username)
+    if not clean_user:
+        return False, "Недопустимый или зарезервированный логин пользователя"
+
     pids = []
     try:
         # Запускаем smbstatus -p для получения списка процессов
@@ -803,11 +890,11 @@ def reset_user_samba_sessions(username):
             if len(parts) >= 2:
                 pid = parts[0]
                 user = parts[1]
-                if user == username:
+                if user == clean_user and pid.isdigit() and int(pid) > 1:
                     pids.append(pid)
     except Exception as e:
         print(f"Error running smbstatus: {e}")
-        return False, f"Ошибка получения статуса Samba: {e}"
+        return False, "Ошибка получения статуса активных сессий Samba"
 
     if not pids:
         return True, "Активных сессий пользователя не найдено (сброс не требуется)"
@@ -820,10 +907,11 @@ def reset_user_samba_sessions(username):
             run_system_command(["sudo", "kill", pid], check=True)
             killed_count += 1
         except Exception as e:
-            errors.append(f"PID {pid}: {e}")
+            print(f"Error killing smbd PID {pid}: {e}")
+            errors.append(f"PID {pid}")
 
     if errors:
-        return False, f"Сброшено сессий: {killed_count}. Ошибки: {', '.join(errors)}"
+        return False, f"Сброшено сессий: {killed_count}. Не удалось завершить: {', '.join(errors)}"
     
     return True, f"Успешно сброшено активных сессий: {killed_count}"
 

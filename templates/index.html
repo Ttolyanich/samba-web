@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Samba Web Panel [{{ hostname }}]</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Samba Panel [{{ hostname }}]</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
     <script>
-        // Немедленно применяем сохраненную тему до отрисовки интерфейса
         const savedTheme = localStorage.getItem('theme');
         if (savedTheme === 'light') {
             document.documentElement.classList.add('light-theme');
@@ -22,16 +21,16 @@
 </head>
 <body>
 
-    <nav class="navbar">
+    <header class="navbar">
         <div class="nav-container">
             <div class="brand-zone">
-                <div class="logo-box">S</div>
-                <span class="brand-title">SAMBA <span class="accent-text">PANEL</span></span>
+                <div class="logo-box" aria-hidden="true">S</div>
+                <span class="brand-title">Samba <span class="accent-text">Panel</span></span>
             </div>
             <div class="user-profile-zone">
                 <div class="palette-picker-dropdown">
-                    <button id="palette-toggle-btn" class="btn-icon-toggle" title="Выбрать цветовую тему">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" id="palette-toggle-btn" class="btn-icon-toggle" aria-label="Выбрать цветовую палитру" aria-expanded="false" title="Цветовая палитра">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
                             <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
                             <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
@@ -51,81 +50,76 @@
                                 <span class="palette-label">Cyber Lime</span>
                             </button>
                             <button type="button" class="palette-option" data-palette-val="electric_blue">
-                                <span class="palette-preview" style="background: linear-gradient(135deg, #101a46 50%, #245bff 50%);"></span>
+                                <span class="palette-preview" style="background: linear-gradient(135deg, #101a46 50%, #3b6cff 50%);"></span>
                                 <span class="palette-label">Electric Blue</span>
                             </button>
                             <button type="button" class="palette-option" data-palette-val="crimson">
-                                <span class="palette-preview" style="background: linear-gradient(135deg, #080808 50%, #c1121f 50%);"></span>
+                                <span class="palette-preview" style="background: linear-gradient(135deg, #080808 50%, #d91c2b 50%);"></span>
                                 <span class="palette-label">Crimson Red</span>
                             </button>
                             <button type="button" class="palette-option" data-palette-val="rust_orange">
-                                <span class="palette-preview" style="background: linear-gradient(135deg, #24150f 50%, #d96b27 50%);"></span>
+                                <span class="palette-preview" style="background: linear-gradient(135deg, #24150f 50%, #e0742e 50%);"></span>
                                 <span class="palette-label">Rust Orange</span>
                             </button>
                             <button type="button" class="palette-option" data-palette-val="graphite_pink">
-                                <span class="palette-preview" style="background: linear-gradient(135deg, #292929 50%, #c88e9b 50%);"></span>
+                                <span class="palette-preview" style="background: linear-gradient(135deg, #292929 50%, #d49ba8 50%);"></span>
                                 <span class="palette-label">Graphite Pink</span>
                             </button>
                         </div>
                     </div>
                 </div>
-                <button id="theme-toggle" class="btn-icon-toggle" title="Переключить тему">
-                    <!-- Sun Icon (shown in dark theme) -->
-                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-                    <!-- Moon Icon (shown in light theme) -->
-                    <svg class="moon-icon hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <button type="button" id="theme-toggle" class="btn-icon-toggle" aria-label="Переключить тему" title="Переключить тему">
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg class="moon-icon hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                 </button>
-                <button id="layout-toggle" class="btn-icon-toggle" title="На всю ширину (100%)">
-                    <!-- Expand icon (shown in compact mode) -->
-                    <svg class="expand-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-                    <!-- Compress icon (shown in full width mode) -->
-                    <svg class="compress-icon hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>
+                <button type="button" id="layout-toggle" class="btn-icon-toggle layout-toggle-btn" aria-label="Переключить ширину рабочей области" title="На всю ширину (100%)">
+                    <svg class="expand-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                    <svg class="compress-icon hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>
                 </button>
                 <span id="currentUserSpan" class="current-user-name">Загрузка...</span>
-                <button onclick="handleLogout()" class="btn-logout">Выйти</button>
+                <button type="button" id="logoutBtn" class="btn-logout">Выйти</button>
             </div>
         </div>
-    </nav>
-
-
-
+    </header>
 
     <main class="main-container">
-        
-        <!-- Вкладки навигации -->
-        <div class="tabs-container">
-            <button id="tabMatrixBtn" class="tab-btn active" onclick="switchTab('matrixTab')">Матрица доступа</button>
-            <button id="tabUsersBtn" class="tab-btn" onclick="switchTab('usersTab')">Пользователи Samba</button>
-            <button id="tabAuditBtn" class="tab-btn" onclick="switchTab('auditTab')">Журнал аудита</button>
-        </div>
+        <h1 class="visually-hidden">Панель управления доступом Samba</h1>
 
-        <!-- Содержимое вкладок -->
-        <div class="tab-content" id="matrixTab">
+        <nav class="tabs-container" aria-label="Разделы панели" role="tablist">
+            <button type="button" id="tabMatrixBtn" class="tab-btn active" role="tab" aria-selected="true" aria-controls="matrixTab">Матрица доступа</button>
+            {% if user_role == 'admin' %}
+            <button type="button" id="tabUsersBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="usersTab">Пользователи Samba</button>
+            {% endif %}
+            <button type="button" id="tabAuditBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="auditTab">Журнал аудита</button>
+        </nav>
+
+        <section class="tab-content" id="matrixTab" role="tabpanel" aria-labelledby="tabMatrixBtn">
             <div class="panel-card">
                 <div class="card-header table-actions">
                     <div>
-                        <h2 class="header-title uppercase-accent">Матрица прав доступа</h2>
-                        <p class="header-subtitle font-mono">Назначение прав на каталоги Samba через системные группы. Изменения применяются мгновенно.</p>
+                        <h2 class="header-title">Матрица прав доступа</h2>
+                        <p class="header-subtitle">Назначение прав на каталоги Samba через системные группы. Изменения применяются сразу.</p>
                     </div>
                     <div class="filter-zone">
                         <div class="search-wrapper">
-                            <input type="text" id="matrixSearch" oninput="renderMatrixTable()" placeholder="Поиск сотрудника...">
+                            <input type="search" id="matrixSearch" aria-label="Поиск сотрудника в матрице" placeholder="Поиск сотрудника...">
                         </div>
-                        <button class="btn-action-reset" style="background-color: var(--bg-offset); border-color: var(--border-color); color: var(--text-main);" onclick="openShareLinkModal()">Поделиться отчетом</button>
-                        <button class="btn-excel" onclick="downloadExcel()">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        {% if user_role == 'admin' %}
+                        <button type="button" id="openShareLinkBtn" class="btn-secondary">Поделиться отчетом</button>
+                        {% endif %}
+                        <button type="button" id="downloadExcelBtn" class="btn-excel">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                             Экспорт в Excel
                         </button>
                     </div>
                 </div>
-                
+
                 <div class="table-outer-wrapper">
-                    <div class="table-wrapper">
+                    <div class="table-wrapper" tabindex="0" role="region" aria-label="Матрица прав доступа к каталогам">
                         <table class="matrix-table" id="matrixTable">
                             <thead>
                                 <tr id="matrixHeader">
-                                    <th>Общая папка / Путь</th>
-                                    <!-- Сюда динамически добавятся пользователи -->
+                                    <th scope="col">Общая папка и путь</th>
                                 </tr>
                             </thead>
                             <tbody id="matrixBody">
@@ -136,106 +130,108 @@
                 </div>
 
                 <div class="legend-box">
-                    <span class="legend-item"><span class="legend-badge none">—</span> Нет доступа</span>
+                    <span class="legend-item"><span class="legend-badge none">-</span> Нет доступа</span>
                     <span class="legend-item"><span class="legend-badge ro">RO</span> Только чтение</span>
                     <span class="legend-item"><span class="legend-badge rw">RW</span> Чтение и запись</span>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="tab-content hidden" id="usersTab">
+        {% if user_role == 'admin' %}
+        <section class="tab-content hidden" id="usersTab" role="tabpanel" aria-labelledby="tabUsersBtn">
             <div class="panel-card">
                 <div class="card-header table-actions">
                     <div>
-                        <h2 class="header-title uppercase-accent">Пользователи Samba</h2>
-                        <p class="header-subtitle">Управление локальными учетными записями и правами доступа сотрудников.</p>
+                        <h2 class="header-title">Пользователи Samba</h2>
+                        <p class="header-subtitle">Управление локальными учетными записями, паролями и активными сессиями сотрудников.</p>
                     </div>
                     <div class="filter-zone">
                         <div class="search-wrapper">
-                            <input type="text" id="userSearch" oninput="renderUsersTable()" placeholder="Поиск сотрудника...">
+                            <input type="search" id="userSearch" aria-label="Поиск пользователя Samba" placeholder="Поиск сотрудника...">
                         </div>
-                        <button class="btn-submit" onclick="openCreateUserModal()">+ Новый пользователь</button>
+                        <button type="button" id="openCreateUserBtn" class="btn-submit">Новый пользователь</button>
                     </div>
                 </div>
 
-                <div class="table-wrapper">
-                    <table class="data-table" id="usersTable">
+                <div class="table-wrapper" tabindex="0" role="region" aria-label="Список пользователей Samba">
+                    <table class="data-table responsive-cards" id="usersTable">
                         <thead>
                             <tr>
-                                <th>Логин</th>
-                                <th>ФИО сотрудника</th>
-                                <th>Статус</th>
-                                <th class="text-right">Действия</th>
+                                <th scope="col">Логин</th>
+                                <th scope="col">ФИО сотрудника</th>
+                                <th scope="col">Статус</th>
+                                <th scope="col" class="text-right">Действия</th>
                             </tr>
                         </thead>
                         <tbody id="usersBody">
-                            <tr><td colspan="4" class="text-center py-4 text-muted">Загрузка списка пользователей...</td></tr>
+                            <tr><td colspan="4" class="text-center py-4 text-muted empty-state-cell">Загрузка списка пользователей...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
+        {% endif %}
 
-        <div class="tab-content hidden" id="auditTab">
+        <section class="tab-content hidden" id="auditTab" role="tabpanel" aria-labelledby="tabAuditBtn">
             <div class="panel-card">
                 <div class="card-header table-actions">
                     <div>
-                        <h2 class="header-title uppercase-accent">Журнал аудита</h2>
-                        <p class="header-subtitle">История действий операторов по управлению доступом.</p>
+                        <h2 class="header-title">Журнал аудита</h2>
+                        <p class="header-subtitle">История действий по управлению доступом и учетными записями.</p>
                     </div>
                     <div class="filter-zone">
                         <div class="search-wrapper">
-                            <input type="text" id="auditSearch" oninput="filterAuditLogs()" placeholder="Поиск по журналу...">
+                            <input type="search" id="auditSearch" aria-label="Поиск по журналу аудита" placeholder="Поиск по журналу...">
                         </div>
                     </div>
                 </div>
 
-                <div class="table-wrapper">
-                    <table class="data-table" id="auditTable">
+                <div class="table-wrapper" tabindex="0" role="region" aria-label="Журнал аудита">
+                    <table class="data-table responsive-cards" id="auditTable">
                         <thead>
                             <tr>
-                                <th>Время</th>
-                                <th>Оператор</th>
-                                <th>Действие</th>
-                                <th>Детали</th>
+                                <th scope="col">Время</th>
+                                <th scope="col">Оператор</th>
+                                <th scope="col">Действие</th>
+                                <th scope="col">Детали</th>
                             </tr>
                         </thead>
                         <tbody id="auditBody">
-                            <tr><td colspan="4" class="text-center py-4 text-muted">Загрузка логов...</td></tr>
+                            <tr><td colspan="4" class="text-center py-4 text-muted empty-state-cell">Загрузка логов...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
+    {% if user_role == 'admin' %}
     <!-- Модальное окно создания пользователя -->
-    <div class="modal-overlay hidden" id="createUserModal">
+    <div class="modal-overlay hidden" id="createUserModal" role="dialog" aria-modal="true" aria-labelledby="createUserModalTitle">
         <div class="modal-card">
             <div class="modal-header">
-                <div class="modal-alert-icon">+</div>
-                <div class="modal-title">Создание пользователя Samba</div>
+                <h2 class="modal-title" id="createUserModalTitle">Создание пользователя Samba</h2>
             </div>
             <div class="modal-body">
-                <form id="createUserForm" onsubmit="handleCreateUser(event)">
+                <form id="createUserForm">
                     <div class="form-group">
-                        <label for="newFullName">ФИО сотрудника (Например: Имя Фамилия)</label>
-                        <input type="text" id="newFullName" required placeholder="Введите имя и фамилию">
+                        <label for="newFullName">ФИО сотрудника</label>
+                        <input type="text" id="newFullName" required placeholder="Например: Алексей Смирнов">
                     </div>
                     <div class="form-group">
-                        <label for="newUsername">Имя пользователя / Логин (латиница, цифры, _, -, .)</label>
+                        <label for="newUsername">Логин (латиница, цифры, _, -, .)</label>
                         <input type="text" id="newUsername" required placeholder="Например: user_alex">
                     </div>
                     <div class="form-group">
-                        <label for="newPassword">Пароль</label>
+                        <label for="newPassword">Пароль (от 8 символов)</label>
                         <div class="input-with-action">
-                            <input type="text" id="newPassword" required placeholder="Введите пароль">
-                            <button type="button" class="btn-secondary" onclick="generateRandomPassword('newPassword')">Сгенерировать</button>
+                            <input type="text" id="newPassword" required minlength="8" placeholder="Введите пароль">
+                            <button type="button" class="btn-secondary" data-gen-target="newPassword">Сгенерировать</button>
                         </div>
                     </div>
-                    <div id="createUserError" class="error-msg hidden" style="margin-bottom: 16px;"></div>
+                    <div id="createUserError" class="error-msg hidden" role="alert"></div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-text" onclick="closeCreateUserModal()">Отмена</button>
+                        <button type="button" class="btn-text" data-close-modal="createUserModal">Отмена</button>
                         <button type="submit" id="createUserBtn" class="btn-submit">Создать</button>
                     </div>
                 </form>
@@ -244,28 +240,27 @@
     </div>
 
     <!-- Модальное окно сброса пароля -->
-    <div class="modal-overlay hidden" id="resetPasswordModal">
+    <div class="modal-overlay hidden" id="resetPasswordModal" role="dialog" aria-modal="true" aria-labelledby="resetPasswordModalTitle">
         <div class="modal-card">
             <div class="modal-header">
-                <div class="modal-alert-icon">!</div>
-                <div class="modal-title">Сброс пароля Samba</div>
+                <h2 class="modal-title" id="resetPasswordModalTitle">Сброс пароля Samba</h2>
             </div>
             <div class="modal-body">
-                <p style="margin-bottom: 16px; color: var(--text-muted);">
-                    Вы собираетесь сбросить пароль для пользователя: <span id="resetTargetUsername" class="highlight-box"></span>.
+                <p class="modal-intro">
+                    Сброс пароля для пользователя <span id="resetTargetUsername" class="highlight-box"></span>.
                 </p>
-                <form id="resetPasswordForm" onsubmit="handleResetPassword(event)">
+                <form id="resetPasswordForm">
                     <input type="hidden" id="resetUsernameHidden">
                     <div class="form-group">
-                        <label for="resetPassword">Новый пароль</label>
+                        <label for="resetPassword">Новый пароль (от 8 символов)</label>
                         <div class="input-with-action">
-                            <input type="text" id="resetPassword" required placeholder="Введите новый пароль">
-                            <button type="button" class="btn-secondary" onclick="generateRandomPassword('resetPassword')">Сгенерировать</button>
+                            <input type="text" id="resetPassword" required minlength="8" placeholder="Введите новый пароль">
+                            <button type="button" class="btn-secondary" data-gen-target="resetPassword">Сгенерировать</button>
                         </div>
                     </div>
-                    <div id="resetPasswordError" class="error-msg hidden" style="margin-bottom: 16px;"></div>
+                    <div id="resetPasswordError" class="error-msg hidden" role="alert"></div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-text" onclick="closeResetPasswordModal()">Отмена</button>
+                        <button type="button" class="btn-text" data-close-modal="resetPasswordModal">Отмена</button>
                         <button type="submit" id="resetPasswordBtn" class="btn-submit">Сбросить пароль</button>
                     </div>
                 </form>
@@ -274,26 +269,25 @@
     </div>
 
     <!-- Модальное окно редактирования сотрудника -->
-    <div class="modal-overlay hidden" id="editUserModal">
+    <div class="modal-overlay hidden" id="editUserModal" role="dialog" aria-modal="true" aria-labelledby="editUserModalTitle">
         <div class="modal-card">
             <div class="modal-header">
-                <div class="modal-alert-icon">✎</div>
-                <div class="modal-title">Редактирование сотрудника</div>
+                <h2 class="modal-title" id="editUserModalTitle">Редактирование сотрудника</h2>
             </div>
             <div class="modal-body">
-                <form id="editUserForm" onsubmit="handleEditUser(event)">
+                <form id="editUserForm">
                     <input type="hidden" id="editOldUsernameHidden">
                     <div class="form-group">
-                        <label for="editFullName">ФИО сотрудника (Обязательно)</label>
+                        <label for="editFullName">ФИО сотрудника</label>
                         <input type="text" id="editFullName" required placeholder="Введите имя и фамилию">
                     </div>
                     <div class="form-group">
-                        <label for="editUsername">Имя пользователя / Логин (латиница, цифры, _, -, .)</label>
+                        <label for="editUsername">Логин (латиница, цифры, _, -, .)</label>
                         <input type="text" id="editUsername" required placeholder="Например: user_alex">
                     </div>
-                    <div id="editUserError" class="error-msg hidden" style="margin-bottom: 16px;"></div>
+                    <div id="editUserError" class="error-msg hidden" role="alert"></div>
                     <div class="modal-footer">
-                        <button type="button" class="btn-text" onclick="closeEditUserModal()">Отмена</button>
+                        <button type="button" class="btn-text" data-close-modal="editUserModal">Отмена</button>
                         <button type="submit" id="editUserBtn" class="btn-submit">Сохранить</button>
                     </div>
                 </form>
@@ -302,19 +296,18 @@
     </div>
 
     <!-- Модальное окно управления временными ссылками -->
-    <div class="modal-overlay hidden" id="shareLinkModal">
-        <div class="modal-card" style="max-width: 600px;">
+    <div class="modal-overlay hidden" id="shareLinkModal" role="dialog" aria-modal="true" aria-labelledby="shareLinkModalTitle">
+        <div class="modal-card wide">
             <div class="modal-header">
-                <div class="modal-alert-icon">🔗</div>
-                <div class="modal-title">Временные ссылки для клиентов / руководства</div>
+                <h2 class="modal-title" id="shareLinkModalTitle">Временные ссылки на отчет</h2>
             </div>
             <div class="modal-body">
-                <form id="createShareLinkForm" onsubmit="handleCreateShareLink(event)" style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                <form id="createShareLinkForm" class="modal-divider-form">
                     <div class="form-group">
-                        <label for="shareDescription">Описание / Цель создания (Например: Отдел разработки / Аудит)</label>
-                        <input type="text" id="shareDescription" required placeholder="Введите описание">
+                        <label for="shareDescription">Описание или цель создания</label>
+                        <input type="text" id="shareDescription" required maxlength="200" placeholder="Например: Аудит прав отдела разработки">
                     </div>
-                    <div class="form-group" style="margin-bottom: 20px;">
+                    <div class="form-group">
                         <label for="shareDays">Срок действия ссылки</label>
                         <select id="shareDays" class="form-select">
                             <option value="1">1 день</option>
@@ -328,127 +321,148 @@
                     </div>
                 </form>
 
-                <!-- Отображение сгенерированной ссылки -->
-                <div id="generatedLinkContainer" class="hidden" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); padding: 16px; border-radius: 8px; margin-bottom: 24px;">
-                    <label style="display:block; font-size:12px; color:var(--success); font-weight:600; margin-bottom:8px;">Ссылка успешно создана:</label>
+                <div id="generatedLinkContainer" class="generated-link-box hidden">
+                    <label for="generatedLinkUrl" class="generated-link-label">Ссылка создана</label>
                     <div class="input-with-action">
-                        <input type="text" id="generatedLinkUrl" readonly style="background: var(--bg-offset); border-color: rgba(16, 185, 129, 0.3);">
-                        <button type="button" class="btn-secondary" onclick="copyGeneratedLink()">Копировать</button>
+                        <input type="text" id="generatedLinkUrl" readonly>
+                        <button type="button" id="copyGeneratedLinkBtn" class="btn-secondary">Копировать</button>
                     </div>
                 </div>
 
-                <!-- Список активных ссылок -->
                 <div>
-                    <h3 style="font-size: 13px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; color: var(--text-muted);">Активные ссылки</h3>
-                    <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px;">
-                        <table class="data-table" style="margin-top: 0; font-size: 12px;">
+                    <h3 class="share-links-heading">Активные ссылки</h3>
+                    <div class="share-links-scroll">
+                        <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Описание</th>
-                                    <th>Истекает</th>
-                                    <th class="text-right">Действие</th>
+                                    <th scope="col">Описание</th>
+                                    <th scope="col">Истекает</th>
+                                    <th scope="col" class="text-right">Действие</th>
                                 </tr>
                             </thead>
                             <tbody id="shareLinksListBody">
-                                <tr><td colspan="3" class="text-center" style="color:var(--text-muted); padding: 12px;">Активных ссылок нет</td></tr>
+                                <tr><td colspan="3" class="text-center text-muted">Активных ссылок нет</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer" style="margin-top: 12px;">
-                <button type="button" class="btn-text" onclick="closeShareLinkModal()">Закрыть</button>
+            <div class="modal-footer">
+                <button type="button" class="btn-text" data-close-modal="shareLinkModal">Закрыть</button>
             </div>
         </div>
     </div>
+    {% endif %}
 
-    <!-- Уведомления (Toast) -->
-    <div class="toast-container" id="toastContainer"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
     <script>
-        // Глобальное хранилище данных
+        const IS_ADMIN = {{ (user_role == 'admin') | tojson }};
         let sharesData = [];
         let usersData = [];
         let matrixData = {};
         let auditLogs = [];
         let collapsedState = {};
 
-        // Переключение вкладок
+        function getCsrfToken() {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            return meta ? meta.getAttribute('content') : '';
+        }
+
+        function apiPost(url, payload) {
+            return fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': getCsrfToken()
+                },
+                body: JSON.stringify(payload || {})
+            });
+        }
+
+        function createEmptyRow(colSpan, text, isError = false) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = colSpan;
+            td.className = `text-center py-4 empty-state-cell ${isError ? 'text-danger' : 'text-muted'}`;
+            td.textContent = text;
+            tr.appendChild(td);
+            return tr;
+        }
+
         function switchTab(tabId) {
+            const tabEl = document.getElementById(tabId);
+            if (!tabEl) return;
+
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById(tabId).classList.remove('hidden');
-            
-            // Находим активную кнопку по её id
-            let btnId = 'tabMatrixBtn';
-            if (tabId === 'usersTab') btnId = 'tabUsersBtn';
-            if (tabId === 'auditTab') btnId = 'tabAuditBtn';
-            document.getElementById(btnId).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+            });
+
+            tabEl.classList.remove('hidden');
+            const btnMap = { matrixTab: 'tabMatrixBtn', usersTab: 'tabUsersBtn', auditTab: 'tabAuditBtn' };
+            const activeBtn = document.getElementById(btnMap[tabId]);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.setAttribute('aria-selected', 'true');
+            }
 
             if (tabId === 'matrixTab') loadMatrixData();
             if (tabId === 'usersTab') loadUsersData();
             if (tabId === 'auditTab') loadAuditLogs();
         }
 
-        // Показ тоста (уведомления)
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            toast.innerText = message;
+            toast.textContent = message;
             container.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.classList.add('show');
-            }, 10);
 
+            requestAnimationFrame(() => toast.classList.add('show'));
             setTimeout(() => {
                 toast.classList.remove('show');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+                setTimeout(() => toast.remove(), 260);
+            }, 3200);
         }
 
-        // Логаут
-        function handleLogout() {
-            window.location.href = './logout';
+        async function handleLogout() {
+            try {
+                await apiPost('./logout', {});
+            } finally {
+                window.location.href = './login';
+            }
         }
 
-        // Экспорт в Excel
-        function downloadExcel() {
-            window.location.href = './api/matrix/export';
-        }
-
-        // Загрузка статуса
         async function loadStatus() {
             try {
                 const res = await fetch('./api/status');
                 const data = await res.json();
                 if (res.ok) {
-                    document.getElementById('currentUserSpan').innerText = `Оператор: ${data.username}`;
+                    const roleText = data.role === 'admin' ? 'Администратор' : 'Просмотр';
+                    document.getElementById('currentUserSpan').textContent = `${data.username} (${roleText})`;
                 }
             } catch (err) {
-                console.error("Error loading status:", err);
+                console.error('Error loading status:', err);
             }
         }
 
-        // Загрузка матрицы прав
         async function loadMatrixData() {
             const tbody = document.getElementById('matrixBody');
             try {
                 const res = await fetch('./api/matrix');
                 const data = await res.json();
-                
+
                 if (!res.ok) {
-                    tbody.innerHTML = `<tr><td colspan="100%" class="text-center py-4 text-danger">Ошибка: ${data.error}</td></tr>`;
+                    tbody.replaceChildren(createEmptyRow(100, `Ошибка: ${data.error || 'не удалось загрузить данные'}`, true));
                     return;
                 }
 
-                sharesData = data.shares;
-                usersData = data.users;
-                matrixData = data.matrix;
+                sharesData = data.shares || [];
+                usersData = data.users || [];
+                matrixData = data.matrix || {};
 
-                // Сортировка по имени
                 usersData.sort((a, b) => {
                     const nameA = (a.full_name || a.username).toLowerCase();
                     const nameB = (b.full_name || b.username).toLowerCase();
@@ -457,159 +471,209 @@
 
                 renderMatrixTable();
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="100%" class="text-center py-4 text-danger">Ошибка загрузки данных матрицы</td></tr>`;
+                tbody.replaceChildren(createEmptyRow(100, 'Ошибка загрузки данных матрицы', true));
             }
         }
-
-        // Переключение сворачивания папки
-        window.toggleFolder = function(shareName, event) {
-            if (event) event.stopPropagation();
-            collapsedState[shareName] = !collapsedState[shareName];
-            renderMatrixTable();
-        };
 
         function isShareHidden(share) {
             let parent = share.parent;
             while (parent) {
-                if (collapsedState[parent]) {
-                    return true;
-                }
+                if (collapsedState[parent]) return true;
                 const parentObj = sharesData.find(s => s.name === parent);
                 parent = parentObj ? parentObj.parent : null;
             }
             return false;
         }
 
-        // Отрисовка таблицы матрицы
+        function createChevronSvg() {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2.5');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.setAttribute('aria-hidden', 'true');
+            const poly = document.createElementNS(ns, 'polyline');
+            poly.setAttribute('points', '6 9 12 15 18 9');
+            svg.appendChild(poly);
+            return svg;
+        }
+
         function renderMatrixTable() {
             const header = document.getElementById('matrixHeader');
             const tbody = document.getElementById('matrixBody');
 
-            // Очищаем заголовки, оставляя первый
-            header.innerHTML = '<th>Общая папка / Путь</th>';
-            
-            // Фильтр по поисковому запросу
-            const searchQuery = document.getElementById('matrixSearch') ? document.getElementById('matrixSearch').value.toLowerCase().trim() : '';
-            
-            // Фильтруем только активных пользователей для матрицы
+            const firstTh = document.createElement('th');
+            firstTh.scope = 'col';
+            firstTh.textContent = 'Общая папка и путь';
+            header.replaceChildren(firstTh);
+
+            const searchInput = document.getElementById('matrixSearch');
+            const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
             const activeUsers = usersData.filter(u => {
                 if (u.disabled) return false;
                 if (!searchQuery) return true;
-                return u.username.toLowerCase().includes(searchQuery) || 
-                       (u.full_name && u.full_name.toLowerCase().includes(searchQuery));
+                return u.username.toLowerCase().includes(searchQuery) ||
+                    (u.full_name && u.full_name.toLowerCase().includes(searchQuery));
             });
 
             activeUsers.forEach(user => {
                 const th = document.createElement('th');
-                th.innerHTML = `
-                    <div class="user-header-info">
-                        <span class="user-header-fullname" title="${user.full_name || user.username}">${user.full_name || '—'}</span>
-                        <span class="user-header-username">${user.username}</span>
-                    </div>
-                `;
+                th.scope = 'col';
+                const box = document.createElement('div');
+                box.className = 'user-header-info';
+
+                const fullEl = document.createElement('span');
+                fullEl.className = 'user-header-fullname';
+                fullEl.title = user.full_name || user.username;
+                fullEl.textContent = user.full_name || '-';
+
+                const userEl = document.createElement('span');
+                userEl.className = 'user-header-username';
+                userEl.textContent = user.username;
+
+                box.append(fullEl, userEl);
+                th.appendChild(box);
                 header.appendChild(th);
             });
 
             if (sharesData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="100%" class="text-center py-4 text-muted">Не найдено папок с ограничениями доступа</td></tr>`;
+                tbody.replaceChildren(createEmptyRow(100, 'Не найдено папок с ограничениями доступа'));
                 return;
             }
 
-            tbody.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+
             sharesData.forEach(share => {
-                if (isShareHidden(share)) {
-                    return;
-                }
-                
+                if (isShareHidden(share)) return;
+
                 const tr = document.createElement('tr');
-                
                 const depth = share.depth || 0;
-                const hasChildren = share.has_children;
-                const isCollapsed = collapsedState[share.name] || false;
-                
+                const isCollapsed = Boolean(collapsedState[share.name]);
+
                 const tdShare = document.createElement('td');
-                
-                let toggleHtml = '';
-                if (hasChildren) {
-                    toggleHtml = `
-                        <span class="tree-toggle ${isCollapsed ? 'collapsed' : ''}" onclick="toggleFolder('${share.name}', event)">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </span>
-                    `;
-                } else {
-                    toggleHtml = '<span class="tree-toggle-spacer"></span>';
-                }
-                
-                let indentLinesHtml = '';
+                const treeWrap = document.createElement('div');
+                treeWrap.className = 'share-info-tree';
+                treeWrap.style.paddingInlineStart = `${depth * 22}px`;
+
                 for (let i = 0; i < depth; i++) {
-                    indentLinesHtml += `<span class="tree-indent-line" style="left: ${i * 26 + 18}px;"></span>`;
+                    const line = document.createElement('span');
+                    line.className = 'tree-indent-line';
+                    line.style.insetInlineStart = `${i * 22 + 11}px`;
+                    treeWrap.appendChild(line);
                 }
-                
-                tdShare.innerHTML = `
-                    <div class="share-info-tree" style="padding-left: ${depth * 26}px;">
-                        ${indentLinesHtml}
-                        ${toggleHtml}
-                        <div>
-                            <div class="share-name-tree">${share.display_name || share.name}</div>
-                            <div class="share-path-tree">${share.path}</div>
-                            <div class="share-groups-meta" style="margin-top: 4px;">
-                                ${share.rw_group ? `<span class="meta-badge rw" style="font-size: 9px; padding: 2px 4px;">RW: @${share.rw_group}</span>` : ''}
-                                ${share.ro_group ? `<span class="meta-badge ro" style="font-size: 9px; padding: 2px 4px;">RO: @${share.ro_group}</span>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                `;
+
+                if (share.has_children) {
+                    const toggleBtn = document.createElement('button');
+                    toggleBtn.type = 'button';
+                    toggleBtn.className = `tree-toggle ${isCollapsed ? 'collapsed' : ''}`;
+                    toggleBtn.setAttribute('aria-label', isCollapsed ? `Развернуть ${share.display_name || share.name}` : `Свернуть ${share.display_name || share.name}`);
+                    toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+                    toggleBtn.appendChild(createChevronSvg());
+                    toggleBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        collapsedState[share.name] = !collapsedState[share.name];
+                        renderMatrixTable();
+                    });
+                    treeWrap.appendChild(toggleBtn);
+                } else {
+                    const spacer = document.createElement('span');
+                    spacer.className = 'tree-toggle-spacer';
+                    treeWrap.appendChild(spacer);
+                }
+
+                const infoCol = document.createElement('div');
+                const nameEl = document.createElement('div');
+                nameEl.className = 'share-name-tree';
+                nameEl.textContent = share.display_name || share.name;
+                infoCol.appendChild(nameEl);
+
+                const pathEl = document.createElement('div');
+                pathEl.className = 'share-path-tree';
+                pathEl.textContent = share.path || '';
+                infoCol.appendChild(pathEl);
+
+                if (share.rw_group || share.ro_group) {
+                    const metaEl = document.createElement('div');
+                    metaEl.className = 'share-groups-meta';
+                    if (share.rw_group) {
+                        const rwSpan = document.createElement('span');
+                        rwSpan.className = 'meta-group-rw';
+                        rwSpan.textContent = `RW: @${share.rw_group}`;
+                        metaEl.appendChild(rwSpan);
+                    }
+                    if (share.ro_group) {
+                        const roSpan = document.createElement('span');
+                        roSpan.className = 'meta-group-ro';
+                        roSpan.textContent = `RO: @${share.ro_group}`;
+                        metaEl.appendChild(roSpan);
+                    }
+                    infoCol.appendChild(metaEl);
+                }
+
+                treeWrap.appendChild(infoCol);
+                tdShare.appendChild(treeWrap);
                 tr.appendChild(tdShare);
 
-                // Колонки пользователей
                 activeUsers.forEach(user => {
                     const tdPerm = document.createElement('td');
                     const currentAccess = (matrixData[user.username] && matrixData[user.username][share.name]) || 'none';
-                    
-                    const isConfigured = share.rw_group || share.ro_group;
+                    const isConfigured = Boolean(share.rw_group || share.ro_group);
+
                     if (!isConfigured) {
-                        tdPerm.innerHTML = `<span class="text-muted-italic">Без ограничений</span>`;
+                        const span = document.createElement('span');
+                        span.className = 'text-muted-italic';
+                        span.textContent = 'Без ограничений';
+                        tdPerm.appendChild(span);
+                    } else if (!IS_ADMIN) {
+                        const badge = document.createElement('span');
+                        badge.className = `perm-badge ${currentAccess}`;
+                        badge.textContent = currentAccess === 'rw' ? 'RW' : (currentAccess === 'ro' ? 'RO' : '-');
+                        tdPerm.appendChild(badge);
                     } else {
-                        tdPerm.innerHTML = `
-                            <div class="matrix-control">
-                                <button class="matrix-btn none ${currentAccess === 'none' ? 'active' : ''}" 
-                                        onclick="updatePermission('${user.username}', '${share.name}', 'none')" 
-                                        title="Нет доступа">—</button>
-                                ${share.ro_group ? `
-                                <button class="matrix-btn ro ${currentAccess === 'ro' ? 'active' : ''}" 
-                                        onclick="updatePermission('${user.username}', '${share.name}', 'ro')" 
-                                        title="Только чтение">RO</button>
-                                ` : ''}
-                                ${share.rw_group ? `
-                                <button class="matrix-btn rw ${currentAccess === 'rw' ? 'active' : ''}" 
-                                        onclick="updatePermission('${user.username}', '${share.name}', 'rw')" 
-                                        title="Чтение и запись">RW</button>
-                                ` : ''}
-                            </div>
-                        `;
+                        const control = document.createElement('div');
+                        control.className = 'matrix-control';
+
+                        const levels = [{ key: 'none', label: '-', title: 'Нет доступа' }];
+                        if (share.ro_group) levels.push({ key: 'ro', label: 'RO', title: 'Только чтение' });
+                        if (share.rw_group) levels.push({ key: 'rw', label: 'RW', title: 'Чтение и запись' });
+
+                        levels.forEach(lvl => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = `matrix-btn ${lvl.key}${currentAccess === lvl.key ? ' active' : ''}`;
+                            btn.title = lvl.title;
+                            btn.setAttribute('aria-pressed', String(currentAccess === lvl.key));
+                            btn.textContent = lvl.label;
+                            btn.addEventListener('click', () => updatePermission(user.username, share.name, lvl.key));
+                            control.appendChild(btn);
+                        });
+
+                        tdPerm.appendChild(control);
                     }
                     tr.appendChild(tdPerm);
                 });
 
-                tbody.appendChild(tr);
+                fragment.appendChild(tr);
             });
+
+            tbody.replaceChildren(fragment);
         }
 
-        // Обновление прав доступа в матрице
         async function updatePermission(username, shareName, access) {
             try {
-                const res = await fetch('./api/permissions/update', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, share_name: shareName, access })
+                const res = await apiPost('./api/permissions/update', {
+                    username,
+                    share_name: shareName,
+                    access
                 });
-                
-                const result = await res.json();
-                
+                const result = await res.json().catch(() => ({}));
+
                 if (res.ok && result.success) {
-                    showToast(`Права ${username} на папку ${shareName} успешно изменены`);
+                    showToast(`Права ${username} на папку ${shareName} обновлены`);
                     if (!matrixData[username]) matrixData[username] = {};
                     matrixData[username][shareName] = access;
                     renderMatrixTable();
@@ -621,102 +685,118 @@
             }
         }
 
-        // Загрузка пользователей Samba
         async function loadUsersData() {
             const tbody = document.getElementById('usersBody');
+            if (!tbody) return;
             try {
-                const res = await fetch('./api/matrix'); 
+                const res = await fetch('./api/matrix');
                 const data = await res.json();
-                
+
                 if (!res.ok) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Ошибка: ${data.error}</td></tr>`;
+                    tbody.replaceChildren(createEmptyRow(4, `Ошибка: ${data.error || 'не удалось загрузить'}`, true));
                     return;
                 }
 
-                usersData = data.users;
-                
-                // Сортировка по имени
+                usersData = data.users || [];
                 usersData.sort((a, b) => {
                     const nameA = (a.full_name || a.username).toLowerCase();
                     const nameB = (b.full_name || b.username).toLowerCase();
                     return nameA.localeCompare(nameB);
                 });
-
                 renderUsersTable();
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Ошибка загрузки пользователей</td></tr>`;
+                tbody.replaceChildren(createEmptyRow(4, 'Ошибка загрузки пользователей', true));
             }
         }
 
-        // Отрисовка списка пользователей
         function renderUsersTable() {
             const tbody = document.getElementById('usersBody');
-            tbody.innerHTML = '';
+            if (!tbody) return;
 
-            const searchQuery = document.getElementById('userSearch') ? document.getElementById('userSearch').value.toLowerCase().trim() : '';
+            const searchInput = document.getElementById('userSearch');
+            const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
-            // Фильтрация
             const filteredUsers = usersData.filter(u => {
                 if (!searchQuery) return true;
-                return u.username.toLowerCase().includes(searchQuery) || 
-                       (u.full_name && u.full_name.toLowerCase().includes(searchQuery));
+                return u.username.toLowerCase().includes(searchQuery) ||
+                    (u.full_name && u.full_name.toLowerCase().includes(searchQuery));
             });
 
             if (filteredUsers.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Нет пользователей, удовлетворяющих запросу</td></tr>`;
+                tbody.replaceChildren(createEmptyRow(4, 'Нет пользователей, удовлетворяющих запросу'));
                 return;
             }
 
+            const fragment = document.createDocumentFragment();
             filteredUsers.forEach(user => {
                 const tr = document.createElement('tr');
-                
-                // Статус
-                const statusBadge = user.disabled 
-                    ? '<span class="status-badge revoked">Заблокирован</span>' 
-                    : '<span class="status-badge active">Активен</span>';
 
-                // Действия
-                const blockBtn = user.disabled
-                    ? `<button class="btn-action-rebuild" onclick="toggleUserBlock('${user.username}', false)">Разблокировать</button>`
-                    : `<button class="btn-action-revoke" onclick="toggleUserBlock('${user.username}', true)">Заблокировать</button>`;
-                
-                const resetBtn = `<button class="btn-action-reset" onclick="openResetPasswordModal('${user.username}')">Сбросить пароль</button>`;
-                const editBtn = `<button class="btn-action-reset" onclick="openEditUserModal('${user.username}', '${user.full_name || ''}')">Редактировать</button>`;
-                const resetSessionsBtn = `<button class="btn-action-reset" style="border-color: rgba(251, 191, 36, 0.3); color: var(--warning);" onclick="handleResetUserSessions('${user.username}')">Сбросить сессии</button>`;
+                const tdLogin = document.createElement('td');
+                tdLogin.className = 'font-mono';
+                tdLogin.dataset.label = 'Логин';
+                const strong = document.createElement('strong');
+                strong.textContent = user.username;
+                tdLogin.appendChild(strong);
 
-                tr.innerHTML = `
-                    <td class="font-mono"><strong>${user.username}</strong></td>
-                    <td>${user.full_name || '—'}</td>
-                    <td>${statusBadge}</td>
-                    <td class="text-right">
-                        <div class="actions-group">
-                            ${editBtn}
-                            ${resetBtn}
-                            ${resetSessionsBtn}
-                            ${blockBtn}
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
+                const tdName = document.createElement('td');
+                tdName.dataset.label = 'ФИО сотрудника';
+                tdName.textContent = user.full_name || '-';
+
+                const tdStatus = document.createElement('td');
+                tdStatus.dataset.label = 'Статус';
+                const badge = document.createElement('span');
+                badge.className = `status-badge ${user.disabled ? 'revoked' : 'active'}`;
+                badge.textContent = user.disabled ? 'Заблокирован' : 'Активен';
+                tdStatus.appendChild(badge);
+
+                const tdActions = document.createElement('td');
+                tdActions.className = 'text-right cell-actions';
+                const group = document.createElement('div');
+                group.className = 'actions-group';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'btn-action-reset';
+                editBtn.textContent = 'Редактировать';
+                editBtn.addEventListener('click', () => openEditUserModal(user.username, user.full_name || ''));
+
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'btn-action-reset';
+                resetBtn.textContent = 'Сбросить пароль';
+                resetBtn.addEventListener('click', () => openResetPasswordModal(user.username));
+
+                const sessionsBtn = document.createElement('button');
+                sessionsBtn.type = 'button';
+                sessionsBtn.className = 'btn-action-reset btn-action-warn';
+                sessionsBtn.textContent = 'Сбросить сессии';
+                sessionsBtn.addEventListener('click', () => handleResetUserSessions(user.username));
+
+                const blockBtn = document.createElement('button');
+                blockBtn.type = 'button';
+                blockBtn.className = user.disabled ? 'btn-action-rebuild' : 'btn-action-revoke';
+                blockBtn.textContent = user.disabled ? 'Разблокировать' : 'Заблокировать';
+                blockBtn.addEventListener('click', () => toggleUserBlock(user.username, !user.disabled));
+
+                group.append(editBtn, resetBtn, sessionsBtn, blockBtn);
+                tdActions.appendChild(group);
+
+                tr.append(tdLogin, tdName, tdStatus, tdActions);
+                fragment.appendChild(tr);
             });
+
+            tbody.replaceChildren(fragment);
         }
 
-        // Блокировка/разблокировка пользователя
         async function toggleUserBlock(username, block) {
-            const confirmMsg = block 
-                ? `Вы уверены, что хотите ЗАБЛОКИРОВАТЬ пользователя ${username}? Он потеряет доступ ко всем папкам.`
+            const confirmMsg = block
+                ? `Заблокировать пользователя ${username}? Доступ ко всем папкам будет закрыт.`
                 : `Разблокировать пользователя ${username}?`;
-                
             if (!confirm(confirmMsg)) return;
 
             try {
-                const res = await fetch('./api/users/toggle_block', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, block })
-                });
-                
-                const result = await res.json();
+                const res = await apiPost('./api/users/toggle_block', { username, block });
+                const result = await res.json().catch(() => ({}));
                 if (res.ok && result.success) {
                     showToast(`Пользователь ${username} ${block ? 'заблокирован' : 'разблокирован'}`);
                     loadUsersData();
@@ -728,56 +808,71 @@
             }
         }
 
-        // Управление модальным окном создания пользователя
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        }
+
         function openCreateUserModal() {
-            document.getElementById('createUserModal').classList.remove('hidden');
             document.getElementById('newFullName').value = '';
             document.getElementById('newUsername').value = '';
             document.getElementById('newPassword').value = '';
             document.getElementById('createUserError').classList.add('hidden');
+            openModal('createUserModal');
+            document.getElementById('newFullName').focus();
         }
 
-        function closeCreateUserModal() {
-            document.getElementById('createUserModal').classList.add('hidden');
-        }
-
-        // Управление модальным окном сброса пароля
         function openResetPasswordModal(username) {
-            document.getElementById('resetPasswordModal').classList.remove('hidden');
             document.getElementById('resetUsernameHidden').value = username;
-            document.getElementById('resetTargetUsername').innerText = username;
+            document.getElementById('resetTargetUsername').textContent = username;
             document.getElementById('resetPassword').value = '';
             document.getElementById('resetPasswordError').classList.add('hidden');
+            openModal('resetPasswordModal');
+            document.getElementById('resetPassword').focus();
         }
 
-        function closeResetPasswordModal() {
-            document.getElementById('resetPasswordModal').classList.add('hidden');
+        function openEditUserModal(username, fullName) {
+            document.getElementById('editOldUsernameHidden').value = username;
+            document.getElementById('editUsername').value = username;
+            document.getElementById('editFullName').value = fullName;
+            document.getElementById('editUserError').classList.add('hidden');
+            openModal('editUserModal');
+            document.getElementById('editFullName').focus();
         }
 
-        // Генерация случайного пароля
+        function openShareLinkModal() {
+            document.getElementById('shareDescription').value = '';
+            document.getElementById('generatedLinkContainer').classList.add('hidden');
+            openModal('shareLinkModal');
+            loadShareLinks();
+            document.getElementById('shareDescription').focus();
+        }
+
         function generateRandomPassword(inputId) {
-            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#%^*()_";
-            let pass = "";
-            for (let i = 0; i < 14; i++) {
-                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#%^*()_';
+            const array = new Uint32Array(14);
+            crypto.getRandomValues(array);
+            let pass = '';
+            for (let i = 0; i < array.length; i++) {
+                pass += chars[array[i] % chars.length];
             }
-            document.getElementById(inputId).value = pass;
+            const input = document.getElementById(inputId);
+            if (input) input.value = pass;
         }
 
         async function handleResetUserSessions(username) {
-            if (!confirm(`Вы действительно хотите сбросить все активные сетевые подключения (SMB сессии) для пользователя ${username}? Это временно прервет его работу с папками, но заставит Windows применить новые права доступа.`)) return;
-            
+            if (!confirm(`Сбросить все активные SMB-сессии пользователя ${username}? Это временно прервет подключения, чтобы применить новые права.`)) return;
+
             try {
-                const res = await fetch('./api/users/reset-sessions', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username })
-                });
-                
-                const result = await res.json();
-                
+                const res = await apiPost('./api/users/reset-sessions', { username });
+                const result = await res.json().catch(() => ({}));
                 if (res.ok && result.success) {
-                    showToast(result.message || 'Сессии пользователя успешно сброшены');
+                    showToast(result.message || 'Сессии пользователя сброшены');
                 } else {
                     showToast(result.error || 'Не удалось сбросить сессии', 'error');
                 }
@@ -786,304 +881,160 @@
             }
         }
 
-        // Создание пользователя Samba
-        async function handleCreateUser(event) {
-            event.preventDefault();
-            const fullName = document.getElementById('newFullName').value.trim();
-            const username = document.getElementById('newUsername').value.trim();
-            const password = document.getElementById('newPassword').value;
-            const errorDiv = document.getElementById('createUserError');
-            const submitBtn = document.getElementById('createUserBtn');
-
-            errorDiv.classList.add('hidden');
-            submitBtn.innerText = 'Создание...';
-            submitBtn.disabled = true;
-
-            try {
-                const res = await fetch('./api/users/create', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password, full_name: fullName })
-                });
-                
-                const result = await res.json();
-                
-                if (res.ok && result.success) {
-                    showToast(`Пользователь ${username} (${fullName}) создан. Запишите его пароль!`);
-                    closeCreateUserModal();
-                    loadUsersData();
-                } else {
-                    errorDiv.innerText = result.error || 'Ошибка при создании пользователя';
-                    errorDiv.classList.remove('hidden');
-                }
-            } catch (err) {
-                errorDiv.innerText = 'Ошибка соединения с сервером';
-                errorDiv.classList.remove('hidden');
-            } finally {
-                submitBtn.innerText = 'Создать';
-                submitBtn.disabled = false;
-            }
-        }
-
-        // Сброс пароля
-        async function handleResetPassword(event) {
-            event.preventDefault();
-            const username = document.getElementById('resetUsernameHidden').value;
-            const password = document.getElementById('resetPassword').value;
-            const errorDiv = document.getElementById('resetPasswordError');
-            const submitBtn = document.getElementById('resetPasswordBtn');
-
-            errorDiv.classList.add('hidden');
-            submitBtn.innerText = 'Сброс...';
-            submitBtn.disabled = true;
-
-            try {
-                const res = await fetch('./api/users/reset_password', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                
-                const result = await res.json();
-                
-                if (res.ok && result.success) {
-                    showToast(`Пароль для пользователя ${username} успешно сброшен!`);
-                    closeResetPasswordModal();
-                    loadUsersData();
-                } else {
-                    errorDiv.innerText = result.error || 'Ошибка при сбросе пароля';
-                    errorDiv.classList.remove('hidden');
-                }
-            } catch (err) {
-                errorDiv.innerText = 'Ошибка соединения с сервером';
-                errorDiv.classList.remove('hidden');
-            } finally {
-                submitBtn.innerText = 'Сбросить пароль';
-                submitBtn.disabled = false;
-            }
-        }
-
-        // Загрузка логов аудита
         async function loadAuditLogs() {
             const tbody = document.getElementById('auditBody');
             try {
                 const res = await fetch('./api/audit_logs');
                 const data = await res.json();
-                
                 if (!res.ok) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Ошибка: ${data.error}</td></tr>`;
+                    tbody.replaceChildren(createEmptyRow(4, `Ошибка: ${data.error || 'не удалось загрузить логи'}`, true));
                     return;
                 }
-
-                auditLogs = data;
+                auditLogs = data || [];
                 renderAuditLogs(auditLogs);
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Ошибка загрузки логов</td></tr>`;
+                tbody.replaceChildren(createEmptyRow(4, 'Ошибка загрузки логов', true));
             }
         }
 
-        // Отрисовка логов аудита
         function renderAuditLogs(logs) {
             const tbody = document.getElementById('auditBody');
-            tbody.innerHTML = '';
-
-            if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Логи отсутствуют</td></tr>`;
+            if (!logs.length) {
+                tbody.replaceChildren(createEmptyRow(4, 'Логи отсутствуют'));
                 return;
             }
 
+            const actionMap = {
+                UPDATE_PERMISSIONS: { text: 'Права', cls: '' },
+                CREATE_USER: { text: 'Создание', cls: 'active' },
+                RESET_PASSWORD: { text: 'Пароль', cls: 'warning' },
+                TOGGLE_USER_BLOCK: { text: 'Блокировка', cls: 'revoked' },
+                RESET_SESSIONS: { text: 'Сессии', cls: 'warning' },
+                EDIT_USER: { text: 'Изменение', cls: '' },
+                CREATE_SHARE_LINK: { text: 'Ссылка', cls: 'active' },
+                REVOKE_SHARE_LINK: { text: 'Отзыв ссылки', cls: 'revoked' },
+                LOGIN: { text: 'Вход', cls: '' },
+                LOGIN_FAILED: { text: 'Отказ входа', cls: 'revoked' },
+                LOGOUT: { text: 'Выход', cls: '' }
+            };
+
+            const fragment = document.createDocumentFragment();
             logs.forEach(log => {
                 const tr = document.createElement('tr');
-                
-                let actionBadge = `<span class="status-badge">${log.action}</span>`;
-                if (log.action === 'UPDATE_PERMISSIONS') {
-                    actionBadge = `<span class="status-badge" style="background-color: var(--bg-offset); color: var(--text-main); border: 1px solid var(--border-color);">Права</span>`;
-                } else if (log.action === 'CREATE_USER') {
-                    actionBadge = `<span class="status-badge active" style="background-color: rgba(16, 185, 129, 0.15); color: var(--success);">Создание</span>`;
-                } else if (log.action === 'RESET_PASSWORD') {
-                    actionBadge = `<span class="status-badge active" style="background-color: rgba(245, 158, 11, 0.15); color: var(--warning);">Пароль</span>`;
-                } else if (log.action === 'TOGGLE_USER_BLOCK') {
-                    actionBadge = `<span class="status-badge revoked">Блокировка</span>`;
-                } else if (log.action === 'LOGIN') {
-                    actionBadge = `<span class="status-badge" style="background-color: rgba(255, 255, 255, 0.05); color: var(--text-main);">Вход</span>`;
-                }
 
-                tr.innerHTML = `
-                    <td class="font-mono font-sm">${log.timestamp}</td>
-                    <td><strong>${log.username}</strong></td>
-                    <td>${actionBadge}</td>
-                    <td class="font-sm">${log.details}</td>
-                `;
-                tbody.appendChild(tr);
+                const tdTime = document.createElement('td');
+                tdTime.className = 'font-mono tabular-nums';
+                tdTime.dataset.label = 'Время';
+                tdTime.textContent = log.timestamp || '';
+
+                const tdUser = document.createElement('td');
+                tdUser.dataset.label = 'Оператор';
+                const strong = document.createElement('strong');
+                strong.textContent = log.username || '';
+                tdUser.appendChild(strong);
+
+                const tdAction = document.createElement('td');
+                tdAction.dataset.label = 'Действие';
+                const badge = document.createElement('span');
+                const mapped = actionMap[log.action] || { text: log.action || '', cls: '' };
+                badge.className = `status-badge ${mapped.cls}`.trim();
+                badge.textContent = mapped.text;
+                tdAction.appendChild(badge);
+
+                const tdDetails = document.createElement('td');
+                tdDetails.dataset.label = 'Детали';
+                tdDetails.textContent = log.details || '';
+
+                tr.append(tdTime, tdUser, tdAction, tdDetails);
+                fragment.appendChild(tr);
             });
+
+            tbody.replaceChildren(fragment);
         }
 
-        // Поиск/фильтр логов
         function filterAuditLogs() {
             const query = document.getElementById('auditSearch').value.toLowerCase().trim();
             if (!query) {
                 renderAuditLogs(auditLogs);
                 return;
             }
-
-            const filtered = auditLogs.filter(log => {
-                return log.username.toLowerCase().includes(query) ||
-                       log.action.toLowerCase().includes(query) ||
-                       log.details.toLowerCase().includes(query);
-            });
-
+            const filtered = auditLogs.filter(log =>
+                (log.username || '').toLowerCase().includes(query) ||
+                (log.action || '').toLowerCase().includes(query) ||
+                (log.details || '').toLowerCase().includes(query)
+            );
             renderAuditLogs(filtered);
-        }
-
-        // Управление модальным окном редактирования
-        function openEditUserModal(username, fullName) {
-            document.getElementById('editUserModal').classList.remove('hidden');
-            document.getElementById('editOldUsernameHidden').value = username;
-            document.getElementById('editUsername').value = username;
-            document.getElementById('editFullName').value = fullName;
-            document.getElementById('editUserError').classList.add('hidden');
-        }
-
-        function closeEditUserModal() {
-            document.getElementById('editUserModal').classList.add('hidden');
-        }
-
-        async function handleEditUser(event) {
-            event.preventDefault();
-            const oldUsername = document.getElementById('editOldUsernameHidden').value;
-            const newUsername = document.getElementById('editUsername').value.trim();
-            const newFullName = document.getElementById('editFullName').value.trim();
-            const errorDiv = document.getElementById('editUserError');
-            const submitBtn = document.getElementById('editUserBtn');
-
-            errorDiv.classList.add('hidden');
-            submitBtn.innerText = 'Сохранение...';
-            submitBtn.disabled = true;
-
-            try {
-                const res = await fetch('./api/users/edit', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ old_username: oldUsername, new_username: newUsername, new_fullname: newFullName })
-                });
-                
-                const result = await res.json();
-                
-                if (res.ok && result.success) {
-                    showToast(`Данные сотрудника ${newUsername} успешно сохранены`);
-                    closeEditUserModal();
-                    loadUsersData();
-                } else {
-                    errorDiv.innerText = result.error || 'Ошибка при редактировании пользователя';
-                    errorDiv.classList.remove('hidden');
-                }
-            } catch (err) {
-                errorDiv.innerText = 'Ошибка соединения с сервером';
-                errorDiv.classList.remove('hidden');
-            } finally {
-                submitBtn.innerText = 'Сохранить';
-                submitBtn.disabled = false;
-            }
-        }
-
-        // Управление ссылками доступа
-        function openShareLinkModal() {
-            document.getElementById('shareLinkModal').classList.remove('hidden');
-            document.getElementById('shareDescription').value = '';
-            document.getElementById('generatedLinkContainer').classList.add('hidden');
-            loadShareLinks();
-        }
-
-        function closeShareLinkModal() {
-            document.getElementById('shareLinkModal').classList.add('hidden');
         }
 
         async function loadShareLinks() {
             const tbody = document.getElementById('shareLinksListBody');
+            if (!tbody) return;
             try {
                 const res = await fetch('./api/share_links');
                 const data = await res.json();
-                
+
                 if (!res.ok) {
-                    tbody.innerHTML = `<tr><td colspan="3" class="text-center py-2 style="color:var(--text-muted);">Ошибка загрузки</td></tr>`;
+                    tbody.replaceChildren(createEmptyRow(3, 'Ошибка загрузки', true));
                     return;
                 }
-                
-                if (data.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="3" class="text-center py-2" style="color:var(--text-muted);">Активных ссылок нет</td></tr>`;
+                if (!data.length) {
+                    tbody.replaceChildren(createEmptyRow(3, 'Активных ссылок нет'));
                     return;
                 }
-                
-                tbody.innerHTML = '';
+
+                const fragment = document.createDocumentFragment();
                 data.forEach(item => {
                     const tr = document.createElement('tr');
-                    const expDate = new Date(item.expires_at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                    
-                    tr.innerHTML = `
-                        <td>
-                            <div style="font-weight:600; color:white;">${item.description || 'Без описания'}</div>
-                            <div class="font-mono" style="font-size:10px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; max-width:250px;">
-                                <a href="${item.share_url}" target="_blank" style="color:var(--accent-hover); text-decoration:none;">${item.share_url}</a>
-                            </div>
-                        </td>
-                        <td>${expDate}</td>
-                        <td class="text-right">
-                            <button class="btn-action-revoke" style="padding: 4px 8px; font-size:11px;" onclick="revokeShareLink('${item.token}')">Отозвать</button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-2 text-danger">Ошибка сети</td></tr>`;
-            }
-        }
+                    const expDate = new Date(item.expires_at).toLocaleDateString('ru-RU', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
 
-        async function handleCreateShareLink(event) {
-            event.preventDefault();
-            const description = document.getElementById('shareDescription').value.trim();
-            const days = document.getElementById('shareDays').value;
-            const submitBtn = document.getElementById('createShareLinkBtn');
-            
-            submitBtn.disabled = true;
-            submitBtn.innerText = 'Создание...';
-            
-            try {
-                const res = await fetch('./api/share_links/create', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ description, days })
+                    const tdDesc = document.createElement('td');
+                    const titleDiv = document.createElement('div');
+                    titleDiv.className = 'share-link-title';
+                    titleDiv.textContent = item.description || 'Без описания';
+
+                    const urlDiv = document.createElement('div');
+                    urlDiv.className = 'share-link-url';
+                    const link = document.createElement('a');
+                    link.href = item.share_url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = item.share_url;
+                    urlDiv.appendChild(link);
+                    tdDesc.append(titleDiv, urlDiv);
+
+                    const tdExp = document.createElement('td');
+                    tdExp.className = 'tabular-nums';
+                    tdExp.textContent = expDate;
+
+                    const tdAct = document.createElement('td');
+                    tdAct.className = 'text-right';
+                    const revokeBtn = document.createElement('button');
+                    revokeBtn.type = 'button';
+                    revokeBtn.className = 'btn-action-revoke';
+                    revokeBtn.textContent = 'Отозвать';
+                    revokeBtn.addEventListener('click', () => revokeShareLink(item.token));
+                    tdAct.appendChild(revokeBtn);
+
+                    tr.append(tdDesc, tdExp, tdAct);
+                    fragment.appendChild(tr);
                 });
-                const data = await res.json();
-                
-                if (res.ok && data.success) {
-                    showToast('Ссылка успешно создана!');
-                    document.getElementById('generatedLinkUrl').value = data.share_url;
-                    document.getElementById('generatedLinkContainer').classList.remove('hidden');
-                    document.getElementById('shareDescription').value = '';
-                    loadShareLinks();
-                } else {
-                    showToast(data.error || 'Ошибка при создании ссылки', 'error');
-                }
+
+                tbody.replaceChildren(fragment);
             } catch (err) {
-                showToast('Ошибка соединения с сервером', 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerText = 'Создать ссылку';
+                tbody.replaceChildren(createEmptyRow(3, 'Ошибка сети', true));
             }
         }
 
         async function revokeShareLink(token) {
-            if (!confirm('Вы действительно хотите отозвать эту ссылку? Доступ по ней будет мгновенно закрыт.')) return;
-            
+            if (!confirm('Отозвать эту ссылку? Доступ по ней будет сразу закрыт.')) return;
             try {
-                const res = await fetch('./api/share_links/revoke', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token })
-                });
-                
+                const res = await apiPost('./api/share_links/revoke', { token });
                 if (res.ok) {
-                    showToast('Ссылка успешно отозвана');
+                    showToast('Ссылка отозвана');
                     loadShareLinks();
                 } else {
                     showToast('Не удалось отозвать ссылку', 'error');
@@ -1093,43 +1044,224 @@
             }
         }
 
-        function copyGeneratedLink() {
+        async function copyGeneratedLink() {
             const urlInput = document.getElementById('generatedLinkUrl');
-            urlInput.select();
-            document.execCommand('copy');
-            showToast('Ссылка скопирована в буфер обмена!');
+            if (!urlInput) return;
+            try {
+                await navigator.clipboard.writeText(urlInput.value);
+                showToast('Ссылка скопирована в буфер обмена');
+            } catch {
+                urlInput.select();
+                document.execCommand('copy');
+                showToast('Ссылка скопирована в буфер обмена');
+            }
         }
 
-        // Инициализация при загрузке
         window.addEventListener('load', () => {
             loadStatus();
             loadMatrixData();
 
-            // Инициализация переключателя темы
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            document.getElementById('downloadExcelBtn').addEventListener('click', () => {
+                window.location.href = './api/matrix/export';
+            });
+            document.getElementById('tabMatrixBtn').addEventListener('click', () => switchTab('matrixTab'));
+            document.getElementById('tabAuditBtn').addEventListener('click', () => switchTab('auditTab'));
+            document.getElementById('matrixSearch').addEventListener('input', renderMatrixTable);
+            document.getElementById('auditSearch').addEventListener('input', filterAuditLogs);
+
+            const tabUsersBtn = document.getElementById('tabUsersBtn');
+            if (tabUsersBtn) tabUsersBtn.addEventListener('click', () => switchTab('usersTab'));
+
+            const userSearch = document.getElementById('userSearch');
+            if (userSearch) userSearch.addEventListener('input', renderUsersTable);
+
+            const openCreateUserBtn = document.getElementById('openCreateUserBtn');
+            if (openCreateUserBtn) openCreateUserBtn.addEventListener('click', openCreateUserModal);
+
+            const openShareLinkBtn = document.getElementById('openShareLinkBtn');
+            if (openShareLinkBtn) openShareLinkBtn.addEventListener('click', openShareLinkModal);
+
+            const copyGeneratedLinkBtn = document.getElementById('copyGeneratedLinkBtn');
+            if (copyGeneratedLinkBtn) copyGeneratedLinkBtn.addEventListener('click', copyGeneratedLink);
+
+            document.querySelectorAll('[data-gen-target]').forEach(btn => {
+                btn.addEventListener('click', () => generateRandomPassword(btn.dataset.genTarget));
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) overlay.classList.add('hidden');
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden'));
+                }
+            });
+
+            const createUserForm = document.getElementById('createUserForm');
+            if (createUserForm) {
+                createUserForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const fullName = document.getElementById('newFullName').value.trim();
+                    const username = document.getElementById('newUsername').value.trim();
+                    const password = document.getElementById('newPassword').value;
+                    const errorDiv = document.getElementById('createUserError');
+                    const submitBtn = document.getElementById('createUserBtn');
+
+                    errorDiv.classList.add('hidden');
+                    submitBtn.textContent = 'Создание...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const res = await apiPost('./api/users/create', { username, password, full_name: fullName });
+                        const result = await res.json().catch(() => ({}));
+                        if (res.ok && result.success) {
+                            showToast(`Пользователь ${username} создан`);
+                            closeModal('createUserModal');
+                            loadUsersData();
+                        } else {
+                            errorDiv.textContent = result.error || 'Ошибка при создании пользователя';
+                            errorDiv.classList.remove('hidden');
+                        }
+                    } catch (err) {
+                        errorDiv.textContent = 'Ошибка соединения с сервером';
+                        errorDiv.classList.remove('hidden');
+                    } finally {
+                        submitBtn.textContent = 'Создать';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            const resetPasswordForm = document.getElementById('resetPasswordForm');
+            if (resetPasswordForm) {
+                resetPasswordForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const username = document.getElementById('resetUsernameHidden').value;
+                    const password = document.getElementById('resetPassword').value;
+                    const errorDiv = document.getElementById('resetPasswordError');
+                    const submitBtn = document.getElementById('resetPasswordBtn');
+
+                    errorDiv.classList.add('hidden');
+                    submitBtn.textContent = 'Сброс...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const res = await apiPost('./api/users/reset_password', { username, password });
+                        const result = await res.json().catch(() => ({}));
+                        if (res.ok && result.success) {
+                            showToast(`Пароль для ${username} сброшен`);
+                            closeModal('resetPasswordModal');
+                            loadUsersData();
+                        } else {
+                            errorDiv.textContent = result.error || 'Ошибка при сбросе пароля';
+                            errorDiv.classList.remove('hidden');
+                        }
+                    } catch (err) {
+                        errorDiv.textContent = 'Ошибка соединения с сервером';
+                        errorDiv.classList.remove('hidden');
+                    } finally {
+                        submitBtn.textContent = 'Сбросить пароль';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            const editUserForm = document.getElementById('editUserForm');
+            if (editUserForm) {
+                editUserForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const oldUsername = document.getElementById('editOldUsernameHidden').value;
+                    const newUsername = document.getElementById('editUsername').value.trim();
+                    const newFullName = document.getElementById('editFullName').value.trim();
+                    const errorDiv = document.getElementById('editUserError');
+                    const submitBtn = document.getElementById('editUserBtn');
+
+                    errorDiv.classList.add('hidden');
+                    submitBtn.textContent = 'Сохранение...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const res = await apiPost('./api/users/edit', {
+                            old_username: oldUsername,
+                            new_username: newUsername,
+                            new_fullname: newFullName
+                        });
+                        const result = await res.json().catch(() => ({}));
+                        if (res.ok && result.success) {
+                            showToast(`Данные сотрудника ${newUsername} сохранены`);
+                            closeModal('editUserModal');
+                            loadUsersData();
+                        } else {
+                            errorDiv.textContent = result.error || 'Ошибка при редактировании пользователя';
+                            errorDiv.classList.remove('hidden');
+                        }
+                    } catch (err) {
+                        errorDiv.textContent = 'Ошибка соединения с сервером';
+                        errorDiv.classList.remove('hidden');
+                    } finally {
+                        submitBtn.textContent = 'Сохранить';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            const createShareLinkForm = document.getElementById('createShareLinkForm');
+            if (createShareLinkForm) {
+                createShareLinkForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const description = document.getElementById('shareDescription').value.trim();
+                    const days = document.getElementById('shareDays').value;
+                    const submitBtn = document.getElementById('createShareLinkBtn');
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Создание...';
+
+                    try {
+                        const res = await apiPost('./api/share_links/create', { description, days });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.success) {
+                            showToast('Ссылка создана');
+                            document.getElementById('generatedLinkUrl').value = data.share_url;
+                            document.getElementById('generatedLinkContainer').classList.remove('hidden');
+                            document.getElementById('shareDescription').value = '';
+                            loadShareLinks();
+                        } else {
+                            showToast(data.error || 'Ошибка при создании ссылки', 'error');
+                        }
+                    } catch (err) {
+                        showToast('Ошибка соединения с сервером', 'error');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Создать ссылку';
+                    }
+                });
+            }
+
+            // Тема
             const themeToggleBtn = document.getElementById('theme-toggle');
             const sunIcon = themeToggleBtn.querySelector('.sun-icon');
             const moonIcon = themeToggleBtn.querySelector('.moon-icon');
-
             if (document.documentElement.classList.contains('light-theme')) {
                 sunIcon.classList.add('hidden');
                 moonIcon.classList.remove('hidden');
             }
-
             themeToggleBtn.addEventListener('click', () => {
                 document.documentElement.classList.toggle('light-theme');
                 const isLight = document.documentElement.classList.contains('light-theme');
                 localStorage.setItem('theme', isLight ? 'light' : 'dark');
-                
-                if (isLight) {
-                    sunIcon.classList.add('hidden');
-                    moonIcon.classList.remove('hidden');
-                } else {
-                    sunIcon.classList.remove('hidden');
-                    moonIcon.classList.add('hidden');
-                }
+                sunIcon.classList.toggle('hidden', isLight);
+                moonIcon.classList.toggle('hidden', !isLight);
             });
 
-            // Инициализация палитры оформления
+            // Палитра
             const savedPalette = localStorage.getItem('theme_palette') || 'classic';
             document.documentElement.setAttribute('data-palette', savedPalette);
             const paletteBtn = document.getElementById('palette-toggle-btn');
@@ -1143,11 +1275,13 @@
                 updateActivePalette(savedPalette);
                 paletteBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    paletteMenu.classList.toggle('hidden');
+                    const isOpen = !paletteMenu.classList.toggle('hidden');
+                    paletteBtn.setAttribute('aria-expanded', String(isOpen));
                 });
                 document.addEventListener('click', (e) => {
                     if (!paletteMenu.contains(e.target) && !paletteBtn.contains(e.target)) {
                         paletteMenu.classList.add('hidden');
+                        paletteBtn.setAttribute('aria-expanded', 'false');
                     }
                 });
                 paletteMenu.querySelectorAll('.palette-option').forEach(btn => {
@@ -1158,48 +1292,32 @@
                         localStorage.setItem('theme_palette', p);
                         updateActivePalette(p);
                         paletteMenu.classList.add('hidden');
+                        paletteBtn.setAttribute('aria-expanded', 'false');
                     });
                 });
             }
 
-            // Переключение ширины экрана (Компактный 1440px / На всю ширину 100%)
+            // Ширина области
             const layoutToggle = document.getElementById('layout-toggle');
             function updateLayoutIcons(isFull) {
                 if (!layoutToggle) return;
                 const expandIcon = layoutToggle.querySelector('.expand-icon');
                 const compressIcon = layoutToggle.querySelector('.compress-icon');
-                if (isFull) {
-                    layoutToggle.title = 'Компактный вид (1440px)';
-                    if (expandIcon) expandIcon.classList.add('hidden');
-                    if (compressIcon) compressIcon.classList.remove('hidden');
-                } else {
-                    layoutToggle.title = 'На всю ширину (100%)';
-                    if (expandIcon) expandIcon.classList.remove('hidden');
-                    if (compressIcon) compressIcon.classList.add('hidden');
-                }
+                layoutToggle.title = isFull ? 'Компактный вид (1440px)' : 'На всю ширину (100%)';
+                if (expandIcon) expandIcon.classList.toggle('hidden', isFull);
+                if (compressIcon) compressIcon.classList.toggle('hidden', !isFull);
             }
-
             if (layoutToggle) {
                 const isFullInitial = localStorage.getItem('layout_width') === 'full';
-                if (isFullInitial) {
-                    document.body.classList.add('layout-fullwidth');
-                    document.documentElement.classList.add('layout-fullwidth');
-                }
+                document.body.classList.toggle('layout-fullwidth', isFullInitial);
+                document.documentElement.classList.toggle('layout-fullwidth', isFullInitial);
                 updateLayoutIcons(isFullInitial);
-
                 layoutToggle.addEventListener('click', () => {
-                    const isFull = document.body.classList.contains('layout-fullwidth');
-                    if (isFull) {
-                        document.body.classList.remove('layout-fullwidth');
-                        document.documentElement.classList.remove('layout-fullwidth');
-                        localStorage.setItem('layout_width', 'compact');
-                        updateLayoutIcons(false);
-                    } else {
-                        document.body.classList.add('layout-fullwidth');
-                        document.documentElement.classList.add('layout-fullwidth');
-                        localStorage.setItem('layout_width', 'full');
-                        updateLayoutIcons(true);
-                    }
+                    const isFull = !document.body.classList.contains('layout-fullwidth');
+                    document.body.classList.toggle('layout-fullwidth', isFull);
+                    document.documentElement.classList.toggle('layout-fullwidth', isFull);
+                    localStorage.setItem('layout_width', isFull ? 'full' : 'compact');
+                    updateLayoutIcons(isFull);
                 });
             }
         });
