@@ -413,6 +413,7 @@ def login_page():
                 session.permanent = True
                 session["logged_in"] = True
                 session["username"] = username
+                session["display_name"] = "Локальный администратор"
                 session["role"] = "admin"
                 session["auth_mode"] = "standalone"
                 get_csrf_token()
@@ -446,11 +447,13 @@ def login_page():
                     if resolved_role not in ALLOWED_ROLES:
                         resolved_role = "employee"
                     resolved_user = str(res_data.get("username", username)).strip() or username
+                    resolved_display = str(res_data.get("display_name") or res_data.get("full_name") or resolved_user).strip() or resolved_user
 
                     session.clear()
                     session.permanent = True
                     session["logged_in"] = True
                     session["username"] = resolved_user
+                    session["display_name"] = resolved_display
                     session["role"] = resolved_role
                     session["auth_mode"] = "central"
                     get_csrf_token()
@@ -511,6 +514,7 @@ def api_status():
     backend_mode = "agent" if is_agent_available() else ("nsenter" if os.environ.get("USE_NSENTER", "").lower() == "true" else "native")
     return jsonify({
         "username": session.get("username"),
+        "display_name": session.get("display_name") or session.get("username"),
         "role": session.get("role", "employee"),
         "smb_conf_path": config["smb_conf_path"],
         "backend_mode": backend_mode,

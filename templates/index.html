@@ -441,7 +441,10 @@
                 const data = await res.json();
                 if (res.ok) {
                     const roleText = data.role === 'admin' ? 'Администратор' : 'Просмотр';
-                    document.getElementById('currentUserSpan').textContent = `${data.username} (${roleText})`;
+                    const displayName = data.display_name || data.username;
+                    const userEl = document.getElementById('currentUserSpan');
+                    userEl.textContent = `${displayName} (${roleText})`;
+                    userEl.title = data.username || '';
                 }
             } catch (err) {
                 console.error('Error loading status:', err);
