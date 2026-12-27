@@ -13,7 +13,7 @@
         }
         const savedPalette = localStorage.getItem('theme_palette') || 'classic';
         document.documentElement.setAttribute('data-palette', savedPalette);
-        if (localStorage.getItem('layout_width') === 'full') {
+        if (localStorage.getItem('layout_width') !== 'compact') {
             document.documentElement.classList.add('layout-fullwidth');
         }
     </script>
@@ -308,7 +308,7 @@
                 if (compressIcon) compressIcon.classList.toggle('hidden', !isFull);
             }
             if (layoutToggle) {
-                const isFullInitial = localStorage.getItem('layout_width') === 'full';
+                const isFullInitial = localStorage.getItem('layout_width') !== 'compact';
                 document.body.classList.toggle('layout-fullwidth', isFullInitial);
                 document.documentElement.classList.toggle('layout-fullwidth', isFullInitial);
                 updateLayoutIcons(isFullInitial);
